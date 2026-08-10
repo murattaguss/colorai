@@ -1,0 +1,71 @@
+name: ColorAI
+options:
+  bundleIdPrefix: com.coloraistudio
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_PREVIEWS: YES
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+packages:
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios
+    from: 5.0.0
+
+targets:
+  ColorAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: ColorAI
+    resources:
+      - path: ColorAI/Resources
+    dependencies:
+      - package: RevenueCat
+        product: RevenueCat
+    info:
+      path: ColorAI/App/Info.plist
+      properties:
+        CFBundleDisplayName: ColorAI
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSPhotoLibraryUsageDescription: "ColorAI needs access to your photo library so you can turn your favorite photos into paint-by-numbers puzzles."
+        NSCameraUsageDescription: "ColorAI needs camera access so you can capture a new photo to convert into a paint-by-numbers puzzle."
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coloraistudio.ColorAI
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    scheme:
+      testTargets:
+        - ColorAITests
+      gatherCoverageData: true
+
+  ColorAITests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ColorAITests
+    dependencies:
+      - target: ColorAI

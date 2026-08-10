@@ -1,0 +1,69 @@
+name: Build Unsigned IPA
+
+# Produces an unsigned ColorAI.ipa for sideloading (e.g. via Sideloadly/AltStore) onto a
+# personal device with a free Apple ID — no Apple Developer Program membership, App Store
+# Connect product, or macOS machine required on the contributor's end. Debug builds grant
+# entitlement automatically (see PurchaseManager.swift), so the sideloaded app is fully
+# usable without a configured RevenueCat/StoreKit product.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show selected Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project from project.yml
+        run: xcodegen generate
+
+      - name: Resolve Swift Package dependencies
+        run: xcodebuild -resolvePackageDependencies -project ColorAI.xcodeproj -scheme ColorAI
+
+      - name: Build unsigned .app for iOS devices
+        run: |
+          xcodebuild build \
+            -project ColorAI.xcodeproj \
+            -scheme ColorAI \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Package Payload/ into an .ipa
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Debug-iphoneos/ColorAI.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Build product not found at $APP_PATH"
+            find build/Build/Products -maxdepth 2
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r ColorAI.ipa Payload
+          ls -lh ColorAI.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColorAI-unsigned-ipa
+          path: ColorAI.ipa
+          retention-days: 14

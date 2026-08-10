@@ -10,6 +10,12 @@ DerivedData/
 *.ipa
 Payload/
 
+# Signing credentials — never commit these
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+
 # macOS
 .DS_Store
 

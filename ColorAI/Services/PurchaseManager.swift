@@ -72,15 +72,16 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
 
     /// Call once, early in app launch, before any entitlement check.
     ///
-    /// DEBUG builds skip RevenueCat entirely and grant entitlement immediately. This is
-    /// what lets the app be sideloaded onto a personal device and fully exercised — photo
-    /// picker through puzzle generation — without an App Store Connect subscription
-    /// product or a live RevenueCat API key configured. RELEASE builds are unaffected and
-    /// always go through the real purchase flow below.
+    /// DEBUG builds, and Release builds compiled with the `INTERNAL_BUILD` condition, skip
+    /// RevenueCat entirely and grant entitlement immediately. That is what lets an internal
+    /// TestFlight or sideloaded build be fully exercised — photo picker through puzzle
+    /// generation — before any App Store Connect subscription product or live RevenueCat
+    /// API key exists. Public App Store builds define neither flag and therefore always go
+    /// through the real purchase flow below.
     public func configure() {
         guard !didConfigure else { return }
         didConfigure = true
-        #if DEBUG
+        #if DEBUG || INTERNAL_BUILD
         isEntitled = true
         #else
         Purchases.logLevel = .warn
@@ -90,7 +91,7 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
     }
 
     public func refreshEntitlements() async {
-        #if DEBUG
+        #if DEBUG || INTERNAL_BUILD
         isEntitled = true
         #else
         do {
@@ -103,8 +104,8 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
     }
 
     public func loadOfferings() async {
-        #if DEBUG
-        weeklyPriceString = "$2.99 (Debug build — no real purchase)"
+        #if DEBUG || INTERNAL_BUILD
+        weeklyPriceString = "$2.99 (internal build — no real purchase)"
         #else
         isLoadingOffering = true
         defer { isLoadingOffering = false }
@@ -121,7 +122,7 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
     }
 
     public func purchaseWeeklyPlan() async throws {
-        #if DEBUG
+        #if DEBUG || INTERNAL_BUILD
         isEntitled = true
         #else
         if weeklyPackage == nil {
@@ -146,7 +147,7 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
     }
 
     public func restorePurchases() async throws {
-        #if DEBUG
+        #if DEBUG || INTERNAL_BUILD
         isEntitled = true
         #else
         do {

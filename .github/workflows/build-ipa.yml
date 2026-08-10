@@ -79,3 +79,92 @@ jobs:
           name: ColorAI-unsigned-ipa
           path: ColorAI.ipa
           retention-days: 14
+
+  # The sideload/TestFlight builds compile the DEBUG / INTERNAL_BUILD branches of
+  # PurchaseManager, which means the real RevenueCat code path is never type-checked by
+  # them. This job compiles Release *without* INTERNAL_BUILD so the production purchase
+  # flow is verified too, and a broken App Store build can't slip through unnoticed.
+  verify-release-compiles:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest available Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$LATEST_XCODE" ]; then
+            LATEST_XCODE="/Applications/Xcode.app"
+          fi
+          sudo xcode-select -switch "$LATEST_XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project from project.yml
+        run: xcodegen generate
+
+      - name: Build Release unsigned (real RevenueCat paywall path)
+        run: |
+          xcodebuild build \
+            -project ColorAI.xcodeproj \
+            -scheme ColorAI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build-release \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+  # Runs the XCTest suite on a simulator so the engine and model logic are actually
+  # exercised, not just compiled.
+  test:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest available Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$LATEST_XCODE" ]; then
+            LATEST_XCODE="/Applications/Xcode.app"
+          fi
+          sudo xcode-select -switch "$LATEST_XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project from project.yml
+        run: xcodegen generate
+
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          # Resolve a concrete simulator UDID rather than hardcoding a device name, which
+          # drifts between runner images (iPhone 16 vs 17 vs Pro variants).
+          UDID=$(xcrun simctl list devices available \
+                 | grep -E "^\s+iPhone" \
+                 | head -1 \
+                 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          if [ -z "$UDID" ]; then
+            echo "No available iPhone simulator found on this runner:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Using simulator UDID $UDID"
+          xcodebuild test \
+            -project ColorAI.xcodeproj \
+            -scheme ColorAI \
+            -configuration Debug \
+            -destination "id=$UDID" \
+            -derivedDataPath build-test \
+            CODE_SIGNING_ALLOWED=NO

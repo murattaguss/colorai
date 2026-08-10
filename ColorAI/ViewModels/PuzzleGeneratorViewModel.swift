@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import PhotosUI
 import SwiftData
 import UIKit
 
@@ -36,8 +35,11 @@ public final class PuzzleGeneratorViewModel {
         modelContext = context
     }
 
-    public func loadImage(from item: PhotosPickerItem) async {
-        guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
+    /// Takes already-loaded image bytes rather than a `PhotosPickerItem`: unwrapping the
+    /// picker's item is the view's job, which keeps this view model free of any PhotosUI /
+    /// SwiftUI dependency and testable with plain `Data`.
+    public func loadImage(from data: Data?) {
+        guard let data, let image = UIImage(data: data) else {
             stage = .failed("That photo couldn't be loaded. Please try another.")
             return
         }

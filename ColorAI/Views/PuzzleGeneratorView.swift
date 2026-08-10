@@ -85,7 +85,10 @@ public struct PuzzleGeneratorView: View {
             .onAppear { viewModel.attachModelContext(modelContext) }
             .onChange(of: photoPickerItem) { _, newItem in
                 guard let newItem else { return }
-                Task { await viewModel.loadImage(from: newItem) }
+                Task {
+                    let data = try? await newItem.loadTransferable(type: Data.self)
+                    viewModel.loadImage(from: data)
+                }
             }
             .onChange(of: viewModel.generatedArtwork) { _, newArtwork in
                 guard let newArtwork else { return }

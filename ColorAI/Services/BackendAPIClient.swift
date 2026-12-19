@@ -1,10 +1,8 @@
 import Foundation
 import UIKit
 
-/// Optional networking client for the FastAPI backend in `backend/main.py`. This path is
-/// never invoked unless the caller has already confirmed an active entitlement (see
-/// `PuzzleGenerationService`) — every call here consumes compute the developer pays for,
-/// so it must never run implicitly as a "free preview".
+/// Client for the optional FastAPI backend (backend/main.py). Only called after the
+/// subscription check in PuzzleGenerationService.
 public actor BackendAPIClient {
     public enum ClientError: Error, LocalizedError {
         case invalidImageData

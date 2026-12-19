@@ -2,11 +2,8 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// The "new puzzle" flow: pick a photo, name it, hit Generate. `Generate` routes through
-/// `PuzzleGeneratorViewModel.requestGeneration`, which hard-gates on entitlement and
-/// flips `stage` to `.paywall` instead of running the AI pipeline when the user isn't
-/// subscribed — this view just reacts to `stage`, it never calls the generation service
-/// directly.
+/// New puzzle screen: pick a photo, name it, tap Generate. The view only reacts to the view
+/// model's `stage`.
 public struct PuzzleGeneratorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss

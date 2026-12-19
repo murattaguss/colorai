@@ -1,9 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// App entry point: a library grid of saved artwork plus the "+" button that starts the
-/// new-puzzle flow. Owns the single `RevenueCatPurchaseManager` instance for the whole
-/// app session and hands it down to both the generator flow and the paywall.
+/// Main screen: grid of saved puzzles and the + button for a new one. Creates the purchase
+/// manager and passes it down.
 public struct HomeView: View {
     @Query(sort: \LocalArtwork.createdAt, order: .reverse) private var artworks: [LocalArtwork]
 

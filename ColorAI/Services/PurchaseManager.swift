@@ -4,19 +4,16 @@ import Foundation
 import RevenueCat
 #endif
 
-/// Store identifiers shared between the RevenueCat dashboard configuration and the app.
-/// `entitlementIdentifier` must match the entitlement created in RevenueCat that is
-/// attached to the weekly auto-renewable subscription product in App Store Connect.
+/// RevenueCat identifiers. `entitlementIdentifier` must match the entitlement set up in
+/// RevenueCat.
 public enum StoreConstants {
     public static let revenueCatAPIKey = "appl_REPLACE_WITH_REVENUECAT_PUBLIC_SDK_KEY"
     public static let entitlementIdentifier = "premium"
     public static let weeklyProductIdentifier = "com.coloraistudio.ColorAI.weekly"
 }
 
-/// Everything the rest of the app needs from the purchase layer, kept as a protocol so
-/// views and view models depend on an abstraction rather than the concrete RevenueCat
-/// (or stub) implementation — this is what lets `PuzzleGenerationService` hard-gate
-/// generation on `isEntitled` without ever importing RevenueCat itself.
+/// What the app needs from the purchase layer. A protocol so the rest of the app doesn't import
+/// RevenueCat.
 @MainActor
 public protocol EntitlementProviding: AnyObject, ObservableObject {
     var isEntitled: Bool { get }
@@ -52,10 +49,7 @@ public enum PurchaseError: Error, LocalizedError {
 
 #if canImport(RevenueCat)
 
-/// Production purchase manager backed by RevenueCat. Every operation that would cost the
-/// business money downstream — namely, `PuzzleGenerationService` invoking the AI
-/// pipeline — checks `isEntitled` first; this type owns being the single source of
-/// truth for that flag.
+/// Purchase manager backed by RevenueCat.
 @MainActor
 public final class RevenueCatPurchaseManager: NSObject, ObservableObject, EntitlementProviding {
     @Published public private(set) var isEntitled: Bool = false
@@ -70,14 +64,9 @@ public final class RevenueCatPurchaseManager: NSObject, ObservableObject, Entitl
         super.init()
     }
 
-    /// Call once, early in app launch, before any entitlement check.
-    ///
-    /// DEBUG builds, and Release builds compiled with the `INTERNAL_BUILD` condition, skip
-    /// RevenueCat entirely and grant entitlement immediately. That is what lets an internal
-    /// TestFlight or sideloaded build be fully exercised — photo picker through puzzle
-    /// generation — before any App Store Connect subscription product or live RevenueCat
-    /// API key exists. Public App Store builds define neither flag and therefore always go
-    /// through the real purchase flow below.
+    /// Call once at app launch. DEBUG and INTERNAL_BUILD builds skip RevenueCat and unlock
+    /// everything, so test builds work without a store product. App Store builds use the real
+    /// purchase flow.
     public func configure() {
         guard !didConfigure else { return }
         didConfigure = true
@@ -174,10 +163,7 @@ extension RevenueCatPurchaseManager: PurchasesDelegate {
 
 #else
 
-/// Compile-time fallback used only when the RevenueCat SPM package hasn't been resolved
-/// yet (e.g. a fresh checkout before `xcodegen generate` + package resolution runs).
-/// Entitlement is always false and purchases fail loudly rather than silently granting
-/// access — the app never falls back to "assume paid" on a missing dependency.
+/// Used when the RevenueCat package isn't resolved yet. Never grants access.
 @MainActor
 public final class RevenueCatPurchaseManager: NSObject, ObservableObject, EntitlementProviding {
     @Published public private(set) var isEntitled: Bool = false

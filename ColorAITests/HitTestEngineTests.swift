@@ -23,8 +23,8 @@ final class HitTestEngineTests: XCTestCase {
     }
 
     func testPointInsideConcavePolygonNotchIsExcluded() {
-        // "C"-shaped concave polygon: a point in the notch must be excluded even though
-        // it falls inside the shape's bounding box.
+        // C-shaped polygon: a point in the gap is inside the bounding box but not inside the
+        // shape.
         let concave: [CGPoint] = [
             CGPoint(x: 0, y: 0),
             CGPoint(x: 10, y: 0),

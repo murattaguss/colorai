@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// High-performance region canvas. Rendering goes through a single `Canvas` pass rather
-/// than one SwiftUI shape view per region, which is what keeps pan/zoom/tap interaction
-/// smooth even with several hundred regions on screen.
+/// Draws all regions in a single Canvas instead of one shape view per region, which keeps zoom
+/// and pan smooth with many regions.
 public struct ColoringCanvasView: View {
     let viewModel: GameViewModel
 
@@ -40,8 +39,7 @@ public struct ColoringCanvasView: View {
     private func draw(context: GraphicsContext, size: CGSize) {
         guard fitScale(viewSize: size) > 0 else { return }
 
-        // Largest-area-first so smaller/nested regions render on top of the larger
-        // shape behind them instead of being painted over and hidden.
+        // Draw the largest regions first so small ones end up on top.
         let drawOrder = viewModel.puzzle.regions.sorted { $0.area > $1.area }
         let fontSize = min(26, max(9, 10 * zoomScale))
 

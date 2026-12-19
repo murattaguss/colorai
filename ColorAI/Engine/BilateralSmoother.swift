@@ -1,9 +1,7 @@
 import Foundation
 
-/// A hand-rolled edge-preserving bilateral filter. It smooths flat color regions (so
-/// k-means produces clean, blob-like clusters) while keeping strong edges sharp (so the
-/// final puzzle outline lands where a human would actually draw it), mirroring the role
-/// `cv2.bilateralFilter` plays in the reference OpenCV pipeline.
+/// Bilateral filter (like cv2.bilateralFilter): smooths flat areas so k-means gives clean
+/// clusters, but keeps edges sharp.
 enum BilateralSmoother {
     static func smooth(_ buffer: RGBAPixelBuffer, radius: Int, iterations: Int) -> RGBAPixelBuffer {
         guard radius > 0, iterations > 0 else { return buffer }

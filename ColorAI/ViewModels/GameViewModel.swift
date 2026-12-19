@@ -3,10 +3,8 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Drives a single in-progress puzzle: fill state, palette selection, and completion.
-/// Owns no UI — `ColoringCanvasView` and `GameContainerView` both read from this and
-/// call `handleTap`/`selectColor`, which keeps hit-testing and haptics logic in one
-/// place shared by every surface that renders a puzzle.
+/// State of one puzzle being played: filled regions, selected color and completion. The canvas
+/// and container views both use it.
 @MainActor
 @Observable
 public final class GameViewModel {
@@ -26,8 +24,7 @@ public final class GameViewModel {
         self.selectedColorIndex = puzzle.palette.first?.index
     }
 
-    /// `ModelContext` isn't resolvable inside a view's custom `init`, so the container
-    /// view attaches it once during `onAppear` instead.
+    /// ModelContext can't be passed in the view's init, so the view sets it in onAppear.
     public func attachModelContext(_ context: ModelContext) {
         modelContext = context
     }
@@ -48,8 +45,7 @@ public final class GameViewModel {
         filledRegionIds.contains(region.id)
     }
 
-    /// Fraction of a given color's regions already filled — drives the checkmark/dim
-    /// state on the palette selector once a color has nothing left to paint.
+    /// Share of this color's regions that are filled. Used for the checkmark on the palette.
     public func completionFraction(forColorIndex colorIndex: Int) -> Double {
         let regionsForColor = puzzle.regions(forColorIndex: colorIndex)
         guard !regionsForColor.isEmpty else { return 1 }
@@ -57,9 +53,8 @@ public final class GameViewModel {
         return Double(filledCount) / Double(regionsForColor.count)
     }
 
-    /// Resolves a tap already converted into puzzle-pixel space against the region list,
-    /// applies fill + haptic feedback, and persists progress. Returns the tapped region
-    /// (regardless of whether the fill succeeded) so the caller can drive tap-specific UI.
+    /// Handles a tap that is already in puzzle coordinates: fills the region if the color
+    /// matches, saves progress and returns the tapped region.
     @discardableResult
     public func handleTap(at point: CGPoint) -> RegionDTO? {
         guard let region = HitTestEngine.firstRegion(at: point, in: puzzle.regions, polygon: { $0.cgPolygon }) else {
@@ -92,8 +87,7 @@ public final class GameViewModel {
         HapticsManager.shared.paletteSelectionChanged()
     }
 
-    /// Auto-advances the palette selection once the current color's regions are all
-    /// filled, so play keeps flowing without a manual re-tap on the palette.
+    /// Moves to the next color when the current one is finished.
     public func advanceToNextUnfinishedColorIfNeeded() {
         guard let selectedColorIndex, completionFraction(forColorIndex: selectedColorIndex) >= 1 else { return }
         if let next = puzzle.palette.first(where: { completionFraction(forColorIndex: $0.index) < 1 }) {

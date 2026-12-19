@@ -1,13 +1,9 @@
 import CoreGraphics
 
-/// Stateless geometry engine used to resolve a screen/canvas tap into the puzzle region
-/// underneath it. Pure functions only, so it is trivially safe to call from any thread
-/// (the canvas view calls it on the main actor during gesture handling).
+/// Finds which region a tap hits. Only pure functions, no state.
 public enum HitTestEngine {
 
-    /// Ray-casting point-in-polygon test (even-odd rule). O(n) in the polygon's vertex
-    /// count; called once per candidate region per tap, so callers should pre-filter with
-    /// `boundingBox` before invoking this for large region sets.
+    /// Point-in-polygon test with ray casting (even-odd rule).
     public static func contains(point: CGPoint, polygon: [CGPoint]) -> Bool {
         guard polygon.count > 2 else { return false }
         var isInside = false
@@ -26,8 +22,7 @@ public enum HitTestEngine {
         return isInside
     }
 
-    /// Axis-aligned bounding box of a polygon, used as a cheap rejection test before the
-    /// full ray cast.
+    /// Bounding box, used as a quick check before the ray cast.
     public static func boundingBox(of polygon: [CGPoint]) -> CGRect {
         guard var minX = polygon.first?.x else { return .zero }
         var maxX = minX
@@ -43,10 +38,8 @@ public enum HitTestEngine {
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
-    /// Finds the topmost region (by array order, which the generator emits in ascending
-    /// area order so small regions naturally win ties) whose polygon contains `point`.
-    /// Bounding-box pre-check keeps this fast enough for 60 FPS tap handling even with
-    /// several hundred regions on screen.
+    /// Returns the first region that contains the point. Regions are sorted by area, so smaller
+    /// ones win.
     public static func firstRegion<Region>(
         at point: CGPoint,
         in regions: [Region],

@@ -1,19 +1,15 @@
 import CoreGraphics
 
-/// Traces the outer boundary of a `ComponentMask` as a closed polygon of pixel-grid
-/// corners (crack/edge tracing, not center-point Moore tracing — this keeps adjacent
-/// regions' outlines aligned to shared pixel edges with no visible gaps or overlaps).
+/// Traces the outer boundary of a ComponentMask along pixel edges, so neighboring regions share
+/// the same edges with no gaps.
 enum ContourTracer {
     private struct Corner: Hashable {
         var x: Int
         var y: Int
     }
 
-    /// Returns `nil` if the mask has no boundary edges (an empty mask). If the shape has
-    /// a hole (an annulus, e.g. a donut-shaped region), the inner loop is discarded and
-    /// only the outer boundary — the one enclosing the largest area — is returned; the
-    /// hole's own interior is a separate, differently colored component with its own
-    /// contour, so it still renders correctly on top.
+    /// Returns nil for an empty mask. If the region has a hole, only the outer boundary is
+    /// returned; the hole is a separate region with its own contour.
     static func trace(mask: ComponentMask) -> [CGPoint]? {
         guard mask.width > 0, mask.height > 0 else { return nil }
 

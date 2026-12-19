@@ -3,10 +3,8 @@ import Observation
 import SwiftData
 import UIKit
 
-/// Drives the "new puzzle" flow end to end: photo pick -> hard paywall gate -> on-device
-/// generation -> persisted `LocalArtwork`. `stage` is the single source of truth the view
-/// switches on, so the paywall sheet and progress spinner never fall out of sync with
-/// what's actually happening.
+/// New puzzle flow: pick photo, check subscription, generate on device, save as LocalArtwork.
+/// The view switches on `stage`.
 @MainActor
 @Observable
 public final class PuzzleGeneratorViewModel {
@@ -35,9 +33,7 @@ public final class PuzzleGeneratorViewModel {
         modelContext = context
     }
 
-    /// Takes already-loaded image bytes rather than a `PhotosPickerItem`: unwrapping the
-    /// picker's item is the view's job, which keeps this view model free of any PhotosUI /
-    /// SwiftUI dependency and testable with plain `Data`.
+    /// Takes image data instead of a PhotosPickerItem so this class doesn't depend on PhotosUI.
     public func loadImage(from data: Data?) {
         guard let data, let image = UIImage(data: data) else {
             stage = .failed("That photo couldn't be loaded. Please try another.")
@@ -47,9 +43,7 @@ public final class PuzzleGeneratorViewModel {
         stage = .photoSelected
     }
 
-    /// The "Generate" button's entry point. Hard-gates on entitlement before doing
-    /// anything else — presents the paywall instead of silently proceeding, matching the
-    /// "user pays before AI processing triggered" rule.
+    /// Called by the Generate button. Shows the paywall if there is no active subscription.
     public func requestGeneration(title: String) async {
         guard selectedImage != nil else { return }
 
@@ -61,8 +55,7 @@ public final class PuzzleGeneratorViewModel {
         await performGeneration(title: title)
     }
 
-    /// Called after a successful purchase from the paywall sheet to resume the flow the
-    /// user was already in, without making them tap Generate a second time.
+    /// Continues after a purchase so the user doesn't have to tap Generate again.
     public func resumeAfterPurchase(title: String) async {
         guard purchaseManager.isEntitled else { return }
         await performGeneration(title: title)

@@ -1,8 +1,5 @@
-/// Binary morphological opening (erode then dilate), applied independently to each
-/// color's mask within the shared per-pixel label grid using a 3x3 structuring element.
-/// This mirrors `cv2.MORPH_OPEN` in the reference pipeline: it deletes single-pixel and
-/// thin noise specks that k-means quantization otherwise leaves behind, before those
-/// specks turn into unplayably tiny regions during contour extraction.
+/// Morphological opening (erode, then dilate) with a 3x3 kernel on each color mask, like
+/// cv2.MORPH_OPEN. Removes small noise left by k-means.
 enum MorphologyFilter {
     static func open(colorIndices: [Int], width: Int, height: Int, colorCount: Int) -> [Int] {
         let original = colorIndices

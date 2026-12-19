@@ -1,15 +1,8 @@
 import CoreGraphics
 
-/// Finds the "pole of inaccessibility" — the point deepest inside a shape, i.e. the
-/// center of its largest inscribed circle — so a region's number label always lands
-/// fully inside the shape, including inside narrow concave regions where a bounding-box
-/// or centroid placement would land outside the polygon entirely.
-///
-/// Implemented with a two-pass chamfer distance transform (3/4 integer weights, the
-/// classic Rosenfeld-Pfaltz/Borgefors approximation of true Euclidean distance-to-
-/// boundary). This mirrors `cv2.distanceTransform` from the reference OpenCV pipeline
-/// closely enough for label placement, at a fraction of the implementation cost of an
-/// exact Euclidean transform.
+/// Finds the point deepest inside a shape so the number label stays inside the region, even for
+/// thin or concave shapes where the centroid would fall outside. Uses a two-pass chamfer
+/// distance transform (3/4 weights), similar to cv2.distanceTransform.
 enum PoleOfInaccessibility {
     static func find(mask: ComponentMask) -> CGPoint {
         guard mask.width > 0, mask.height > 0 else {

@@ -1,8 +1,7 @@
 import Foundation
 
-/// A color in the CIE L*a*b* color space, chosen for k-means clustering because Euclidean
-/// distance in LAB tracks human-perceived color difference far better than raw RGB
-/// distance, which is what keeps the quantized regions visually coherent.
+/// A color in CIE L*a*b*. Used for k-means because distances in LAB are closer to how people
+/// see color differences than RGB.
 struct LabColor: Sendable, Equatable {
     var l: Double
     var a: Double

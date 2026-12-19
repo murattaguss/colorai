@@ -33,10 +33,10 @@ public actor ImageQuantizationEngine {
 
         public static let standard = Configuration()
 
-        /// Fewer, larger regions — friendlier for a first-time or younger player.
+        /// Fewer, larger regions. Easier puzzles.
         public static let relaxed = Configuration(maxDimension: 640, colorCount: 8, minRegionAreaFraction: 0.0009, polygonSimplificationEpsilon: 1.75)
 
-        /// More, smaller regions — higher fidelity to the source photo for experienced players.
+        /// More, smaller regions. Closer to the original photo.
         public static let detailed = Configuration(maxDimension: 960, colorCount: 18, minRegionAreaFraction: 0.00018, polygonSimplificationEpsilon: 0.9)
     }
 
@@ -125,8 +125,8 @@ public actor ImageQuantizationEngine {
 
         guard !regions.isEmpty else { throw QuantizationError.emptyResult }
 
-        // Smallest-area-first: HitTestEngine walks this array in order, so smaller
-        // (often nested/foreground) regions win a tap over the larger region behind them.
+        // Smallest first: HitTestEngine checks regions in this order, so a small region wins
+        // over the larger one behind it.
         regions.sort { $0.area < $1.area }
         regions = regions.enumerated().map { index, region in
             RegionDTO(id: index, colorIndex: region.colorIndex, polygon: region.polygon, labelPosition: region.labelPosition, area: region.area)

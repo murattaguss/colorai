@@ -1,8 +1,7 @@
 import UIKit
 
-/// Centralized haptic feedback so generators are prepared ahead of time (avoiding the
-/// Taptic Engine's cold-start latency on the first fire) and every call site shares the
-/// same tuned feedback styles.
+/// Haptic feedback in one place. Generators are prepared early to avoid a delay on the first
+/// tap.
 @MainActor
 public final class HapticsManager {
     public static let shared = HapticsManager()

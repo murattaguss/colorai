@@ -1,16 +1,8 @@
-"""ColorAI puzzle generation backend.
+"""ColorAI puzzle generation backend (optional).
 
-Optional, paid-compute counterpart to the on-device Swift pipeline in
-ColorAI/Engine/ImageQuantizationEngine.swift. The iOS app only calls this service when
-PuzzleGenerationMode.cloud is selected, and PuzzleGenerationService always checks the
-user's entitlement before doing that — this process should never receive a request from
-a non-paying user.
-
-Pipeline: bilateral smoothing -> LAB color quantization via k-means -> morphological
-opening -> connected-component region extraction -> contour + approxPolyDP polygon
-simplification -> distance-transform pole-of-inaccessibility label placement. Output
-schema matches PuzzleDTO/RegionDTO/ColorPaletteDTO in PuzzleModels.swift exactly
-(snake_case field names, decoded via explicit CodingKeys on the Swift side).
+Same pipeline as the on-device engine, using OpenCV: bilateral smoothing, k-means in LAB,
+morphological opening, connected components, contour simplification and label placement
+with a distance transform. The response matches PuzzleDTO in PuzzleModels.swift.
 """
 
 from typing import List, Tuple
@@ -73,8 +65,7 @@ def downscale(image: np.ndarray, max_dimension: int) -> np.ndarray:
 
 
 def quantize_colors(lab_image: np.ndarray, color_count: int) -> Tuple[np.ndarray, np.ndarray]:
-    """K-means clustering of every pixel's LAB value. Fitting runs on a bounded random
-    sample for speed; every pixel is then assigned to its nearest fitted centroid."""
+    """K-means on LAB values. Fits on a random sample, then labels every pixel."""
     height, width = lab_image.shape[:2]
     samples = lab_image.reshape(-1, 3).astype(np.float32)
 
@@ -93,12 +84,11 @@ def quantize_colors(lab_image: np.ndarray, color_count: int) -> Tuple[np.ndarray
 
 
 def lab_centroid_to_hex(centroid: np.ndarray) -> str:
-    """`quantize_colors` fits on LAB values produced by `cv2.cvtColor(uint8, BGR2LAB)`,
-    which uses OpenCV's 8-bit convention (L, a, b all scaled to 0-255) — not the "real"
-    Lab ranges (L 0-100, a/b roughly -127..127) that `cvtColor` assumes for float32
-    input. Converting back through a uint8 array (instead of float32) keeps both legs of
-    the round trip on the same convention; mixing them silently reinterprets the same
-    numbers on the wrong scale and produces blown-out, wrong-hued colors."""
+    """Converts an OpenCV 8-bit LAB centroid back to a hex color.
+
+    The centroids are in OpenCV's uint8 LAB scale (0-255 for all channels), so the
+    conversion has to go through uint8 as well. Using float32 here gives wrong colors.
+    """
     lab_pixel = np.clip(centroid, 0, 255).astype(np.uint8).reshape(1, 1, 3)
     bgr_pixel = cv2.cvtColor(lab_pixel, cv2.COLOR_LAB2BGR)[0, 0]
     b, g, r = (int(channel) for channel in bgr_pixel)
@@ -106,9 +96,7 @@ def lab_centroid_to_hex(centroid: np.ndarray) -> str:
 
 
 def pole_of_inaccessibility(mask: np.ndarray) -> Tuple[float, float]:
-    """Center of the mask's largest inscribed circle, via `cv2.distanceTransform` — the
-    point deepest inside the shape, used so a region's number label never lands outside
-    the polygon even in narrow concave regions."""
+    """Point deepest inside the mask, used to place the region's number."""
     distance = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
     _, _, _, max_loc = cv2.minMaxLoc(distance)
     return float(max_loc[0]), float(max_loc[1])

@@ -1,9 +1,7 @@
 import CoreGraphics
 
-/// A plain RGBA8 (non-premultiplied on read-out) pixel buffer decoded from a `CGImage`.
-/// All downstream CV stages (smoothing, color-space conversion, k-means) operate on this
-/// value type rather than touching Core Graphics again, so the pipeline stays portable
-/// and easy to unit test.
+/// RGBA8 pixel buffer decoded from a CGImage. The rest of the pipeline works on this instead of
+/// Core Graphics, which also makes it easy to test.
 public struct RGBAPixelBuffer {
     public let width: Int
     public let height: Int
@@ -16,10 +14,8 @@ public struct RGBAPixelBuffer {
         self.pixels = pixels
     }
 
-    /// Decodes `cgImage` into an RGBA8 buffer, downscaling (never upscaling) so the
-    /// longer edge is at most `maxDimension`. Downscaling here keeps every downstream
-    /// pass (which are O(pixels) or worse) fast enough to run in a background task on a
-    /// mid-range device without ever leaving the device.
+    /// Decodes the image to RGBA8 and downscales it so the long edge is at most maxDimension.
+    /// Never upscales.
     public init?(cgImage: CGImage, maxDimension: Int) {
         guard cgImage.width > 0, cgImage.height > 0 else { return nil }
 

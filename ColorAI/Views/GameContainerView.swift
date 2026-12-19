@@ -1,8 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The full play screen: progress tracker, the paint canvas, a horizontally scrollable
-/// palette selector, and a celebration modal on completion.
+/// Play screen: progress, canvas, palette and the completion popup.
 public struct GameContainerView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss

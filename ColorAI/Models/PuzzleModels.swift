@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// A single 2D point on the puzzle's coordinate plane, expressed in image pixel space.
+/// A point in image pixel coordinates.
 public struct PointDTO: Codable, Sendable, Hashable {
     public let x: Double
     public let y: Double
@@ -19,8 +19,7 @@ public struct PointDTO: Codable, Sendable, Hashable {
     }
 }
 
-/// A single fillable region of the puzzle: a closed polygon that must be painted with
-/// the color identified by `colorIndex`.
+/// One region of the puzzle: a closed polygon painted with the color at `colorIndex`.
 public struct RegionDTO: Codable, Identifiable, Sendable, Hashable {
     public let id: Int
     public let colorIndex: Int
@@ -44,14 +43,13 @@ public struct RegionDTO: Codable, Identifiable, Sendable, Hashable {
         self.area = area
     }
 
-    /// Cached CGPoint polygon, computed once per access site by the caller for hot paths.
+    /// Polygon points as CGPoint.
     public var cgPolygon: [CGPoint] {
         polygon.map(\.cgPoint)
     }
 }
 
-/// One swatch of the puzzle's overall palette. `index` is the stable identity referenced
-/// by every `RegionDTO.colorIndex` and by the palette selector UI.
+/// One palette color. `index` is what `RegionDTO.colorIndex` refers to.
 public struct ColorPaletteDTO: Codable, Identifiable, Sendable, Hashable {
     public let index: Int
     public let hexCode: String
@@ -73,8 +71,7 @@ public struct ColorPaletteDTO: Codable, Identifiable, Sendable, Hashable {
     }
 }
 
-/// The full generated puzzle: a rasterized canvas size, its color palette, and every
-/// region that must be colored to complete the artwork.
+/// A generated puzzle: canvas size, palette and regions.
 public struct PuzzleDTO: Codable, Sendable, Hashable {
     public let width: Int
     public let height: Int
@@ -90,7 +87,7 @@ public struct PuzzleDTO: Codable, Sendable, Hashable {
 
     public var size: CGSize { CGSize(width: width, height: height) }
 
-    /// Regions grouped by color index, precomputed for O(1) palette-progress lookups.
+    /// Regions grouped by color index, for the palette progress.
     public func regions(forColorIndex colorIndex: Int) -> [RegionDTO] {
         regions.filter { $0.colorIndex == colorIndex }
     }

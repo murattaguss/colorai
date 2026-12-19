@@ -1,14 +1,9 @@
 import CoreGraphics
 
-/// Ramer-Douglas-Peucker polygon simplification (the Swift equivalent of
-/// `cv2.approxPolyDP`), plus the shoelace-formula area helper used throughout the
-/// pipeline for region sizing and sort order.
+/// Douglas-Peucker simplification (like cv2.approxPolyDP) and polygon area.
 enum PolygonSimplifier {
-    /// Reduces a dense pixel-boundary trace to a small set of vertices that stays within
-    /// `epsilon` pixels of the original outline. Implemented iteratively (explicit stack,
-    /// not recursion) because raw traces from large regions can carry thousands of
-    /// points and a naive recursive implementation could overflow the call stack on a
-    /// pathological (near-straight, staircase-shaped) boundary.
+    /// Douglas-Peucker simplification. Uses a stack instead of recursion because outlines of
+    /// large regions can have thousands of points.
     static func simplify(points: [CGPoint], epsilon: Double) -> [CGPoint] {
         guard points.count > 2, epsilon > 0 else { return points }
 
@@ -72,8 +67,7 @@ enum PolygonSimplifier {
         return (ddx * ddx + ddy * ddy).squareRoot()
     }
 
-    /// Shoelace formula. Treats the polygon as an implicitly closed ring, which matches
-    /// every polygon this pipeline produces (contour tracing always yields a loop).
+    /// Shoelace formula. Assumes the polygon is closed.
     static func area(of polygon: [CGPoint]) -> Double {
         guard polygon.count > 2 else { return 0 }
         var sum = 0.0

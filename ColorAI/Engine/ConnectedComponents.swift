@@ -1,7 +1,5 @@
-/// The result of labeling a per-pixel color-index grid into 4-connected same-color
-/// components. Bounding boxes are computed inline during the flood fill (not in a
-/// separate pass) so later stages can crop straight to each component's footprint
-/// instead of rescanning the whole image.
+/// Result of splitting the color-index grid into 4-connected components. Bounding boxes are
+/// computed during the flood fill.
 struct ConnectedComponents {
     let width: Int
     let height: Int
@@ -12,8 +10,8 @@ struct ConnectedComponents {
 }
 
 enum ComponentLabeler {
-    /// Iterative (stack-based, not recursive) flood fill so a single large connected
-    /// region — a sky, a wall — can't blow the call stack.
+    /// Flood fill with a stack instead of recursion, so large regions don't overflow the call
+    /// stack.
     static func label(colorIndices: [Int], width: Int, height: Int) -> ConnectedComponents {
         var componentIds = [Int](repeating: -1, count: width * height)
         var componentColorIndex: [Int] = []
@@ -77,11 +75,8 @@ enum ComponentLabeler {
     }
 }
 
-/// A cropped boolean footprint for a single component, addressed in the component's own
-/// local coordinate space. `originX`/`originY` translate back into full-canvas pixel
-/// coordinates. Cropping to the bounding box (rather than testing against the full
-/// image) keeps contour tracing and distance-transform cost proportional to each
-/// region's own size, not the whole photo.
+/// Boolean mask of one component, cropped to its bounding box. `originX`/`originY` map it back
+/// to canvas coordinates.
 struct ComponentMask {
     let originX: Int
     let originY: Int

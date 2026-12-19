@@ -1,11 +1,8 @@
 import Foundation
 import SwiftData
 
-/// A completed-or-in-progress puzzle persisted locally with SwiftData. The generated
-/// `PuzzleDTO` and the player's fill progress are both stored as encoded JSON blobs
-/// rather than modeled as SwiftData relationships — puzzles are immutable once generated
-/// and read/written as a single unit, so a blob avoids the overhead (and migration
-/// churn) of a fully relational region graph for data that's never queried piecemeal.
+/// A saved puzzle (SwiftData). The puzzle and the fill progress are stored as JSON blobs
+/// because they are always read and written as a whole.
 @Model
 public final class LocalArtwork {
     @Attribute(.unique) public var id: UUID

@@ -47,8 +47,7 @@ public final class PuzzleGenerationService {
 
         case .cloud:
             guard let backendClient else {
-                // No backend configured for this build: fall back to the
-                // on-device engine instead of failing the user's request outright.
+                // No backend in this build, use the on-device engine.
                 return try await runOnDevice(image: image, configuration: .standard)
             }
             return try await backendClient.generatePuzzle(from: image)

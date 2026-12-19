@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Hard paywall: presented whenever `PuzzleGeneratorViewModel` detects an inactive
-/// subscription, before any pixel of AI processing runs. Generic over
-/// `EntitlementProviding` so it works against either the real RevenueCat manager or a
-/// test double without depending on the concrete RevenueCat SDK types.
+/// Paywall shown before generation when there is no active subscription. Generic over
+/// `EntitlementProviding` so it also works with a test stub.
 public struct PaywallView<PurchaseManager: EntitlementProviding>: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var purchaseManager: PurchaseManager
@@ -132,7 +130,7 @@ public struct PaywallView<PurchaseManager: EntitlementProviding>: View {
                 dismiss()
             }
         } catch PurchaseError.userCancelled {
-            // No-op: the user backed out of the sheet intentionally.
+            // User closed the sheet, nothing to do.
         } catch {
             present(error)
         }

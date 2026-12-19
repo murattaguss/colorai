@@ -1,9 +1,7 @@
 import SwiftUI
 
 extension Color {
-    /// Parses a `#RGB`, `#RRGGBB`, or `#RRGGBBAA` (with or without the leading `#`) hex
-    /// string into a `Color`. Returns `nil` for malformed input rather than silently
-    /// falling back to a default color, so callers can decide their own fallback.
+    /// Parses #RGB, #RRGGBB or #RRGGBBAA (the # is optional). Returns nil for invalid input.
     init?(hex: String) {
         var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
@@ -40,9 +38,8 @@ extension Color {
         self.init(red: r, green: g, blue: b, opacity: a)
     }
 
-    /// Whether this color reads as visually "light", using the standard relative
-    /// luminance weighting. Used to pick black-vs-white contrast text on palette swatches
-    /// so the printed region number stays legible against any generated puzzle color.
+    /// True if the color is light (relative luminance). Used to pick black or white text on
+    /// swatches.
     var isLight: Bool {
         #if canImport(UIKit)
         let uiColor = UIColor(self)
@@ -55,8 +52,7 @@ extension Color {
         #endif
     }
 
-    /// Renders the color back to an uppercase `#RRGGBB` hex string via `UIColor`'s sRGB
-    /// component extraction. Used when persisting a puzzle's derived palette.
+    /// #RRGGBB string for the color, used when saving the palette.
     var hexString: String {
         #if canImport(UIKit)
         let uiColor = UIColor(self)

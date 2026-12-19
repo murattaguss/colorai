@@ -1,7 +1,5 @@
-/// Reassigns pixels belonging to components smaller than `minPixels` to whichever
-/// neighboring component shares the longest border with them. Run once before final
-/// contour extraction so the puzzle never ships regions too small to tap or paint (a
-/// single mis-clustered pixel would otherwise become its own unplayable region).
+/// Merges components smaller than `minPixels` into the neighbor they share the longest border
+/// with, so there are no regions too small to tap.
 enum RegionMerger {
     static func mergeSmallComponents(
         components: ConnectedComponents,

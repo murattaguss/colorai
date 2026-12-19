@@ -1,8 +1,6 @@
 import Foundation
 
-/// Deterministic, dependency-free pseudo-random source so puzzle generation is
-/// reproducible for the same photo and configuration (no `SystemRandomNumberGenerator`
-/// seeding hooks are exposed by Swift, so a small explicit PRNG stands in for one).
+/// Small seeded random generator so the same photo always gives the same puzzle.
 struct SplitMix64 {
     private var state: UInt64
     init(seed: UInt64) { self.state = seed }
@@ -20,9 +18,8 @@ struct SplitMix64 {
     }
 }
 
-/// K-means clustering over LAB samples (LAB, not RGB, so cluster distance approximates
-/// perceptual color difference). Fitting runs on a bounded sample for speed; the fitted
-/// centroids are then applied to every pixel in a single final pass.
+/// K-means on LAB colors. Fits on a sample of pixels, then assigns every pixel to the nearest
+/// centroid.
 enum KMeansQuantizer {
     static func quantize(
         labPixels: [LabColor],
@@ -100,10 +97,7 @@ enum KMeansQuantizer {
         return bestIndex
     }
 
-    /// k-means++ seeding: pick the first centroid uniformly, then repeatedly pick the next
-    /// centroid with probability proportional to its squared distance from the nearest
-    /// existing centroid. This avoids the poor convergence and empty clusters that plain
-    /// random seeding tends to produce on photographic color distributions.
+    /// k-means++ seeding. Converges better than picking random initial centroids.
     private static func kMeansPlusPlusInit(samples: [LabColor], k: Int, rng: inout SplitMix64) -> [LabColor] {
         var centroids: [LabColor] = []
         centroids.reserveCapacity(k)

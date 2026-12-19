@@ -1,13 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// The zero-cost, on-device photo-to-puzzle pipeline: downscale, bilateral smoothing,
+/// On-device photo-to-puzzle pipeline: downscale, bilateral smoothing,
 /// LAB k-means color quantization, morphological cleanup, connected-component region
 /// extraction, boundary tracing, Douglas-Peucker simplification, and pole-of-
-/// inaccessibility label placement. No network access and no paid API calls are made
-/// anywhere in this type — it is safe to run unconditionally, which is what lets the app
-/// default to a zero-operational-cost architecture instead of gating every generation
-/// behind a metered backend call.
+/// inaccessibility label placement. Runs fully offline, so the app does not need the
+/// backend to generate a puzzle.
 public actor ImageQuantizationEngine {
     public struct Configuration: Sendable {
         public var maxDimension: Int

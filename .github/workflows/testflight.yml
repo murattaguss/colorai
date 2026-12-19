@@ -1,22 +1,16 @@
 name: Upload to TestFlight
 
-# Archives a signed Release build and uploads it to App Store Connect, where it becomes
-# available in TestFlight on the phone — no Mac and no Windows sideloading tools involved.
+# Archives a signed Release build and uploads it to TestFlight. Signing is automatic
+# through an App Store Connect API key.
 #
-# Signing uses Xcode's automatic provisioning driven by an App Store Connect API key
-# (-allowProvisioningUpdates), so no distribution certificate or provisioning profile has
-# to be exported from a Mac and stored here.
+# Built with INTERNAL_BUILD, so TestFlight builds are unlocked without RevenueCat.
+# App Store builds must be made without it.
 #
-# The archive is built with the INTERNAL_BUILD compilation condition, which makes
-# PurchaseManager grant entitlement without contacting RevenueCat. That keeps the build
-# usable in TestFlight before any subscription product exists. Public App Store builds
-# must be produced WITHOUT that condition so the real paywall applies.
-#
-# Required repository secrets (Settings -> Secrets and variables -> Actions):
-#   APPSTORE_ISSUER_ID   - App Store Connect API issuer UUID
+# Repository secrets:
+#   APPSTORE_ISSUER_ID   - App Store Connect API issuer ID
 #   APPSTORE_KEY_ID      - App Store Connect API key ID
-#   APPSTORE_PRIVATE_KEY - full contents of the AuthKey_<KEY_ID>.p8 file
-#   APPLE_TEAM_ID        - 10-character Apple Developer team ID
+#   APPSTORE_PRIVATE_KEY - contents of AuthKey_<KEY_ID>.p8
+#   APPLE_TEAM_ID        - Apple Developer team ID
 
 on:
   workflow_dispatch:

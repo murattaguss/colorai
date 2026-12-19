@@ -1,10 +1,7 @@
 name: Build Unsigned IPA
 
-# Produces an unsigned ColorAI.ipa for sideloading (e.g. via Sideloadly/AltStore) onto a
-# personal device with a free Apple ID — no Apple Developer Program membership, App Store
-# Connect product, or macOS machine required on the contributor's end. Debug builds grant
-# entitlement automatically (see PurchaseManager.swift), so the sideloaded app is fully
-# usable without a configured RevenueCat/StoreKit product.
+# Builds an unsigned IPA for sideloading. Debug builds unlock everything (see
+# PurchaseManager.swift), so no store product is needed.
 
 on:
   workflow_dispatch:
@@ -20,10 +17,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Select newest available Xcode
-        # Homebrew's xcodegen emits a project file format tied to recent Xcode versions.
-        # Pin to whichever Xcode.app is newest on the runner image rather than trusting
-        # the pre-selected default, which has lagged behind on some images and produced
-        # "future Xcode project file format" errors when reading the generated project.
+        # Use the newest Xcode on the runner; the default one is sometimes too old for
+        # the project file xcodegen generates.
         run: |
           ls /Applications | grep -i xcode || true
           LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
@@ -80,10 +75,7 @@ jobs:
           path: ColorAI.ipa
           retention-days: 14
 
-  # The sideload/TestFlight builds compile the DEBUG / INTERNAL_BUILD branches of
-  # PurchaseManager, which means the real RevenueCat code path is never type-checked by
-  # them. This job compiles Release *without* INTERNAL_BUILD so the production purchase
-  # flow is verified too, and a broken App Store build can't slip through unnoticed.
+  # Release build without INTERNAL_BUILD, so the real RevenueCat code also gets compiled.
   verify-release-compiles:
     runs-on: macos-latest
 
@@ -122,8 +114,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER=""
 
-  # Runs the XCTest suite on a simulator so the engine and model logic are actually
-  # exercised, not just compiled.
+  # Unit tests on a simulator.
   test:
     runs-on: macos-latest
 
@@ -149,8 +140,7 @@ jobs:
       - name: Run unit tests
         run: |
           set -euo pipefail
-          # Resolve a concrete simulator UDID rather than hardcoding a device name, which
-          # drifts between runner images (iPhone 16 vs 17 vs Pro variants).
+          # Pick an available simulator, device names change between runner images.
           UDID=$(xcrun simctl list devices available \
                  | grep -E "^\s+iPhone" \
                  | head -1 \

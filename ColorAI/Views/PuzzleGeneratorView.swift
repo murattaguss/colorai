@@ -19,9 +19,22 @@ public struct PuzzleGeneratorView: View {
         self.onGenerated = onGenerated
         _purchaseManager = ObservedObject(wrappedValue: purchaseManager)
         _viewModel = State(initialValue: PuzzleGeneratorViewModel(
-            generationService: PuzzleGenerationService(purchaseManager: purchaseManager),
+            generationService: PuzzleGenerationService(
+                purchaseManager: purchaseManager,
+                backendBaseURL: Self.debugBackendURL
+            ),
             purchaseManager: purchaseManager
         ))
+    }
+
+    /// Debug builds use the backend when COLORAI_BACKEND_URL is set (for example
+    /// http://localhost:8000). Otherwise puzzles are generated on the device.
+    private static var debugBackendURL: URL? {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["COLORAI_BACKEND_URL"].flatMap(URL.init(string:))
+        #else
+        return nil
+        #endif
     }
 
     public var body: some View {

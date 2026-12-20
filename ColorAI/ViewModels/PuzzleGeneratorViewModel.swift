@@ -66,7 +66,8 @@ public final class PuzzleGeneratorViewModel {
         stage = .generating
 
         do {
-            let puzzle = try await generationService.generatePuzzle(from: selectedImage, mode: .onDevice(.standard))
+            let mode: PuzzleGenerationMode = generationService.hasBackend ? .cloud : .onDevice(.standard)
+            let puzzle = try await generationService.generatePuzzle(from: selectedImage, mode: mode)
             guard let modelContext else {
                 stage = .failed("Internal error: no storage context available.")
                 return

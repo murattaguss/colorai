@@ -35,6 +35,17 @@ docker build -t colorai-backend .
 docker run -p 8000:8000 colorai-backend
 ```
 
+Without Docker, use Python 3.11. The pinned numpy and scikit-learn versions do not install on newer Python versions.
+
+```bash
+cd backend
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn main:app --port 8000
+```
+
+Debug builds of the app send photos to the backend when the `COLORAI_BACKEND_URL` environment variable is set, for example `http://localhost:8000` (in Xcode: Edit Scheme → Run → Environment Variables). Without it, puzzles are generated on the device.
+
 ## Building
 
 The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen):

@@ -36,6 +36,9 @@ public final class PuzzleGenerationService {
         self.backendClient = backendBaseURL.map { BackendAPIClient(baseURL: $0) }
     }
 
+    /// True when a backend URL was given, so `.cloud` will reach the server.
+    public var hasBackend: Bool { backendClient != nil }
+
     public func generatePuzzle(from image: UIImage, mode: PuzzleGenerationMode) async throws -> PuzzleDTO {
         guard purchaseManager.isEntitled else {
             throw PuzzleGenerationServiceError.entitlementRequired

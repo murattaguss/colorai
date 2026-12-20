@@ -38,6 +38,9 @@ targets:
       path: ColorAI/App/Info.plist
       properties:
         CFBundleDisplayName: ColorAI
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -67,5 +70,8 @@ targets:
     platform: iOS
     sources:
       - path: ColorAITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: ColorAI
